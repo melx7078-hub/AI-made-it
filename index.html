@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VeloX | The Future of Cycling</title>
+    
+    <style>
+        /* ---------------------------------- */
+        /* --- DESIGN SYSTEM & RESET --- */
+        /* ---------------------------------- */
+        :root {
+            /* Colors */
+            --color-background: #0D0D10;
+            --color-surface-1: #1A1A1E;
+            --color-surface-2: rgba(26, 26, 30, 0.7);
+            --color-primary: #00F5A0;
+            --color-secondary: #00D9E9;
+            --color-text-primary: #F0F2F5;
+            --color-text-secondary: #A8B2C2;
+            --color-border: rgba(255, 255, 255, 0.1);
+
+            /* Typography */
+            --font-family-base: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            --font-size-base: clamp(1rem, 0.915rem + 0.362vw, 1.25rem); /* 16px -> 20px */
+            --font-size-h1: clamp(2.5rem, 1.591rem + 3.876vw, 5rem);   /* 40px -> 80px */
+            --font-size-h2: clamp(1.875rem, 1.406rem + 2.000vw, 3.125rem); /* 30px -> 50px */
+            --font-size-h3: clamp(1.25rem, 1.125rem + 0.534vw, 1.625rem); /* 20px -> 26px */
+            --font-size-sm: clamp(0.875rem, 0.812rem + 0.267vw, 1.063rem); /* 14px -> 17px */
+
+            /* Spacing */
+            --space-xs: clamp(0.25rem, 0.125rem + 0.534vw, 0.625rem);  /* 4px-10px */
+            --space-sm: clamp(0.5rem, 0.25rem + 1.069vw, 1.25rem);    /* 8px-20px */
+            --space-md: clamp(1rem, 0.5rem + 2.137vw, 2.5rem);        /* 16px-40px */
+            --space-lg: clamp(1.5rem, 0.75rem + 3.205vw, 3.75rem);    /* 24px-60px */
+            --space-xl: clamp(2rem, 1rem + 4.274vw, 5rem);          /* 32px-80px */
+
+            /* Borders & Shadows */
+            --border-radius-sm: 8px;
+            --border-radius-md: 16px;
+            --border-radius-lg: 24px;
+            --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.2);
+            --shadow-md: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-family-base);
+            background-color: var(--color-background);
+            color: var(--color-text-primary);
+            font-size: var(--font-size-base);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+            overscroll-behavior-y: contain;
+            
+            /* Gradient Mesh Background */
+            background-image: 
+                radial-gradient(at 20% 20%, hsla(158, 100%, 50%, 0.15) 0px, transparent 50%),
+                radial-gradient(at 80% 20%, hsla(185, 100%, 50%, 0.1) 0px, transparent 50%),
+                radial-gradient(at 20% 80%, hsla(185, 100%, 50%, 0.15) 0px, transparent 50%),
+                radial-gradient(at 80% 80%, hsla(158, 100%, 50%, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+
+        img, svg {
+            display: block;
+            max-width: 100%;
+        }
+
+        h1, h2, h3 {
+            line-height: 1.2;
+            font-weight: 700;
+        }
+
+        h1 { font-size: var(--font-size-h1); }
+        h2 { font-size: var(--font-size-h2); }
+        h3 { font-size: var(--font-size-h3); }
+
+        p {
+            max-width: 65ch;
+            color: var(--color-text-secondary);
+        }
+
+        a {
+            color: var(--color-primary);
+            text-decoration: none;
+        }
+
+        /* ---------------------------------- */
+        /* --- UTILITY & LAYOUT CLASSES --- */
+        /* ---------------------------------- */
+        .page-wrapper {
+            scroll-snap-type: y mandatory;
+            overflow-y: scroll;
+            height: 100vh;
+        }
+
+        .section {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 100vh;
+            padding: var(--space-xl) var(--space-md);
+            scroll-snap-align: start;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section-header {
+            margin-bottom: var(--space-lg);
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        
+        .section-header.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Swipeable horizontal container */
+        .swipe-container {
+            display: flex;
+            gap: var(--space-md);
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: var(--space-sm) var(--space-md);
+            margin: 0 calc(-1 * var(--space-md));
+            scrollbar-width: none; /* Firefox */
+        }
+
+        .swipe-container::-webkit-scrollbar {
+            display: none; /* Safari and Chrome */
+        }
+
+        .swipe-container > * {
+            scroll-snap-align: start;
+            flex: 0 0 calc(100% - var(--space-xl));
+            max-width: 320px;
+        }
+
+        /* ---------------------------------- */
+        /* --- COMPONENTS --- */
+        /* ---------------------------------- */
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: var(--space-xs);
+            padding: var(--space-sm) var(--space-md);
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            color: var(--color-background);
+            font-weight: 700;
+            border: none;
+            border-radius: 50px; /* Pill shape */
+            text-align: center;
+            cursor: pointer;
+            min-height: 48px; /* Touch target */
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .cta-button:active {
+            transform: scale(0.97);
+        }
+        
+        .cta-button--secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--color-text-primary);
+            border: 1px solid var(--color-border);
+        }
+
+        /* ---------------------------------- */
+        /* --- HERO SECTION --- */
+        /* ---------------------------------- */
+        #hero {
+            text-align: center;
+            gap: var(--space-md);
+        }
+        
+        #hero .brand-logo {
+            font-size: var(--font-size-h3);
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: var(--color-text-primary);
+            position: absolute;
+            top: var(--space-md);
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        #hero h1 {
+            color: var(--color-text-primary);
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        
+        #hero .gradient-text {
+            background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-fill-color: transparent;
+        }
+        
+        #hero .hero-image-container {
+            margin: var(--space-sm) 0;
+            position: relative;
+        }
+
+        #hero .bike-svg {
+            width: 100%;
+            height: auto;
+            max-width: 400px;
+            margin: 0 auto;
+            transform: rotate(-5deg);
+        }
+
+        #hero .cta-group {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            width: 100%;
+            max-width: 320px;
+            margin: 0 auto;
+        }
+        
+        .scroll-down-indicator {
+            position: absolute;
+            bottom: 120px; /* Above bottom bar */
+            left: 50%;
+            transform: translateX(-50%);
+            color: var(--color-text-secondary);
+            font-size: var(--font-size-sm);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            opacity: 0.7;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {transform: translate(-50%, 0);}
+            40% {transform: translate(-50%, -10px);}
+            60% {transform: translate(-50%, -5px);}
+        }
+
+        /* ---------------------------------- */
+        /* --- FEATURES SECTION --- */
+        /* ---------------------------------- */
+       
+        .feature-card {
+            background-color: var(--color-surface-1);
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-md);
+            padding: var(--space-md);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            transition: transform 0.3s ease;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .feature-card.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: calc(var(--i) * 100ms);
+        }
+
+        .feature-card .icon {
+            width: 40px;
+            height: 40px;
+            color: var(--color-primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        /* ---------------------------------- */
+        /* --- MODELS SECTION --- */
+        /* ---------------------------------- */
+        .models-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: var(--space-lg);
+            width: 100%;
+        }
+
+        .model-card {
+            background-color: var(--color-surface-1);
+            border-radius: var(--border-radius-lg);
+            overflow: hidden;
+            position: relative;
+            border: 1px solid var(--color-border);
+            box-shadow: var(--shadow-sm);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .model-card.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: calc(var(--i) * 150ms);
+        }
+
+        .model-card__image-container {
+            background: linear-gradient(135deg, #222, #111);
+            aspect-ratio: 4 / 3;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Placeholder styling */
+        .model-card__image-container svg {
+            width: 70%;
+            height: 70%;
+            opacity: 0.8;
+            filter: drop-shadow(0 0 15px var(--color-primary));
+        }
+
+        .model-card__content {
+            padding: var(--space-md);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .model-card__title-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: var(--space-sm);
+        }
+
+        .model-card__price {
+            font-size: var(--font-size-h3);
+            font-weight: 700;
+            color: var(--color-primary);
+            white-space: nowrap;
+        }
+        
+        .model-card__specs {
+            display: flex;
+            gap: var(--space-md);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+        }
+        
+        .model-card__spec-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+        }
+
+        .model-card__spec-item .icon {
+            width: 16px;
+            height: 16px;
+            color: var(--color-secondary);
+        }
+
+        /* ---------------------------------- */
+        /* --- TESTIMONIALS SECTION --- */
+        /* ---------------------------------- */
+        .testimonial-card {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background-color: transparent;
+            border: 1px solid var(--color-border);
+            border-radius: var(--border-radius-md);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        
+        .testimonial-card.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition-delay: calc(var(--i) * 100ms);
+        }
+
+        .testimonial-card blockquote {
+            font-style: italic;
+            border-left: 3px solid var(--color-primary);
+            padding-left: var(--space-sm);
+            color: var(--color-text-primary);
+        }
+
+        .testimonial-card figcaption {
+            font-weight: bold;
+            color: var(--color-text-secondary);
+        }
+        
+        .star-rating {
+            display: flex;
+            gap: 4px;
+            color: var(--color-primary);
+        }
+        
+        .star-rating svg {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* ---------------------------------- */
+        /* --- FINAL CTA SECTION --- */
+        /* ---------------------------------- */
+        #final-cta {
+            text-align: center;
+            gap: var(--space-lg);
+        }
+
+        #final-cta .footer {
+            margin-top: var(--space-lg);
+            font-size: var(--font-size-sm);
+            color: var(--color-text-secondary);
+            opacity: 0.6;
+        }
+
+        /* ---------------------------------- */
+        /* --- FIXED ELEMENTS --- */
+        /* ---------------------------------- */
+        .bottom-cta-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: var(--space-sm);
+            background-color: var(--color-surface-2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-top: 1px solid var(--color-border);
+            z-index: 100;
+        }
+
+        .bottom-cta-bar .cta-button {
+            width: 100%;
+            box-shadow: 0 0 20px var(--color-primary);
+        }
+
+        .scroll-nav {
+            position: fixed;
+            right: var(--space-sm);
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+            z-index: 50;
+        }
+
+        .scroll-nav a {
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-text-secondary);
+            border-radius: 50%;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            opacity: 0.5;
+        }
+
+        .scroll-nav a.active {
+            background-color: var(--color-primary);
+            transform: scale(1.5);
+            opacity: 1;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Container for scroll-snapping sections -->
+    <div class="page-wrapper">
+
+        <!-- ===== HERO SECTION ===== -->
+        <section id="hero" class="section">
+            <div class="brand-logo">VELOX</div>
+            
+            <div class="hero-image-container">
+                 <svg class="bike-svg" viewBox="0 0 800 480" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="bikeGradient" x1="0" y1="240" x2="800" y2="240" gradientUnits="userSpaceOnUse">
+                            <stop stop-color="#00F5A0"/>
+                            <stop offset="1" stop-color="#00D9E9"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M228 295C228 333.167 197.167 364 159 364C120.833 364 90 333.167 90 295C90 256.833 120.833 226 159 226C197.167 226 228 256.833 228 295Z" stroke="url(#bikeGradient)" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M699 295C699 333.167 668.167 364 630 364C591.833 364 561 333.167 561 295C561 256.833 591.833 226 630 226C668.167 226 699 256.833 699 295Z" stroke="url(#bikeGradient)" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M159 295L309 116L405 295H480L339 104" stroke="url(#bikeGradient)" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M414 153L630 295" stroke="url(#bikeGradient)" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M394.5 295C394.5 316.523 377.023 334 355.5 334C333.977 334 316.5 316.523 316.5 295C316.5 273.477 333.977 256 355.5 256C377.023 256 394.5 273.477 394.5 295Z" stroke="url(#bikeGradient)" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M372 137H447" stroke="url(#bikeGradient)" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M495 244H543" stroke="url(#bikeGradient)" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </div>
+            
+            <h1>Ride the <span class="gradient-text">Revolution.</span></h1>
+            <p>Unleash your potential with VeloX. Precision-engineered bikes for the modern cyclist.</p>
+            
+            <div class="cta-group">
+                <a href="#models" class="cta-button">Explore Models</a>
+                <a href="#features" class="cta-button cta-button--secondary">Discover Features</a>
+            </div>
+
+            <div class="scroll-down-indicator">
+                <span>Scroll Down</span>
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M8 12L2 6L3.4 4.6L8 9.2L12.6 4.6L14 6L8 12Z"/></svg>
+            </div>
+        </section>
+
+        <!-- ===== FEATURES SECTION ===== -->
+        <section id="features" class="section">
+            <div class="section-header">
+                <h2>Engineered for Peak Performance</h2>
+                <p>Every component is obsessed over, so you can focus on the ride.</p>
+            </div>
+            <div class="swipe-container">
+                <div class="feature-card" style="--i:1;">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                    <h3>Aero-Carbon Frame</h3>
+                    <p>Our ultralight, aerospace-grade carbon fiber cuts through the wind, saving you watts and seconds.</p>
+                </div>
+                <div class="feature-card" style="--i:2;">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 1-1.17.82-3.23 2.26L4 6.75l.82 3.59L3 13l2.22 2.22-.16 3.65L8 20.75l2.78-1.53L12 20l1.22-.78L16 20.75l-1.87-2.88.82-3.59L13 13l2.88-1.7-1.53-2.78L12 8l-.78-1.22L8.78 4 12 1z"></path></svg>
+                    <h3>Integrated Cockpit</h3>
+                    <p>A seamless, fully-integrated handlebar and stem system for superior aerodynamics and a clean aesthetic.</p>
+                </div>
+                <div class="feature-card" style="--i:3;">
+                     <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                    <h3>Lifetime Warranty</h3>
+                    <p>We stand behind our craftsmanship. Ride with confidence knowing your frame is covered for life.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== MODELS SECTION ===== -->
+        <section id="models" class="section">
+            <div class="section-header">
+                <h2>Find Your Perfect Ride</h2>
+                <p>Three models, each perfected for its purpose.</p>
+            </div>
+            <div class="models-grid">
+                <div class="model-card" style="--i:1;">
+                    <div class="model-card__image-container">
+                        <svg viewBox="0 0 100 60" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M30 35 C30 41.627 24.627 47 18 47 C11.373 47 6 41.627 6 35 C6 28.373 11.373 23 18 23 C24.627 23 30 28.373 30 35 Z M85 35 C85 41.627 80.627 47 75 47 C69.373 47 65 41.627 65 35 C65 28.373 69.373 23 75 23 C80.627 23 85 28.373 85 35 Z M18 35 L40 13 L50 35 H 60 L45 10 M52 18 L75 35 M48 35 C48 39.418 44.418 43 40 43 C35.582 43 32 39.418 32 35 C32 30.582 35.582 27 40 27 C44.418 27 48 30.582 48 35 Z M42 16 H 55 M62 29 H 68" stroke="var(--color-primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div class="model-card__content">
+                        <div class="model-card__title-price">
+                            <h3>AeroX Pro</h3>
+                            <span class="model-card__price">$7,499</span>
+                        </div>
+                        <p>The ultimate race machine. Built for pure speed and podium finishes.</p>
+                        <div class="model-card__specs">
+                            <span class="model-card__spec-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>6.8 kg</span>
+                            <span class="model-card__spec-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 1-1.17.82-3.23 2.26L4 6.75l.82 3.59L3 13l2.22 2.22-.16 3.65L8 20.75l2.78-1.53L12 20l1.22-.78L16 20.75l-1.87-2.88.82-3.59L13 13l2.88-1.7-1.53-2.78L12 8l-.78-1.22L8.78 4 12 1z"/></svg>Carbon</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="model-card" style="--i:2;">
+                    <div class="model-card__image-container">
+                         <svg viewBox="0 0 100 60" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M30 35 C30 41.627 24.627 47 18 47 C11.373 47 6 41.627 6 35 C6 28.373 11.373 23 18 23 C24.627 23 30 28.373 30 35 Z M85 35 C85 41.627 80.627 47 75 47 C69.373 47 65 41.627 65 35 C65 28.373 69.373 23 75 23 C80.627 23 85 28.373 85 35 Z M18 35 L40 13 L50 35 H 60 L45 10 M52 18 L75 35 M48 35 C48 39.418 44.418 43 40 43 C35.582 43 32 39.418 32 35 C32 30.582 35.582 27 40 27 C44.418 27 48 30.582 48 35 Z M42 16 H 55 M62 29 H 68" stroke="var(--color-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div class="model-card__content">
+                        <div class="model-card__title-price">
+                            <h3>Endura S</h3>
+                            <span class="model-card__price">$4,299</span>
+                        </div>
+                        <p>Comfort meets performance. Your perfect partner for long days in the saddle.</p>
+                        <div class="model-card__specs">
+                            <span class="model-card__spec-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>8.1 kg</span>
+                            <span class="model-card__spec-item"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 1-1.17.82-3.23 2.26L4 6.75l.82 3.59L3 13l2.22 2.22-.16 3.65L8 20.75l2.78-1.53L12 20l1.22-.78L16 20.75l-1.87-2.88.82-3.59L13 13l2.88-1.7-1.53-2.78L12 8l-.78-1.22L8.78 4 12 1z"/></svg>Carbon</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== TESTIMONIALS SECTION ===== -->
+        <section id="testimonials" class="section">
+            <div class="section-header">
+                <h2>Loved by Riders Worldwide</h2>
+                <p>Don't just take our word for it. Hear from the community.</p>
+            </div>
+            <div class="swipe-container">
+                <div class="testimonial-card is-visible" style="--i:1;">
+                    <div class="star-rating">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    </div>
+                    <blockquote>"The AeroX Pro is a rocket. I've shattered all my personal records since getting it. The handling is precise and it feels incredibly responsive."</blockquote>
+                    <figcaption>— Sarah K., Competitive Cyclist</figcaption>
+                </div>
+                <div class="testimonial-card is-visible" style="--i:2;">
+                    <div class="star-rating">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+                    </div>
+                    <blockquote>"I went for the Endura S for my long weekend rides, and the comfort is unmatched. It climbs beautifully and feels stable on descents."</blockquote>
+                    <figcaption>— Mark T., Endurance Rider</figcaption>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== FINAL CTA SECTION ===== -->
+        <section id="final-cta" class="section">
+            <h2>Your Next Journey Awaits</h2>
+            <p>Ready to experience the VeloX difference? Customize your dream bike today and redefine what's possible.</p>
+            <a href="#models" class="cta-button">Build Your VeloX</a>
+            <footer class="footer">
+                &copy; 2024 VeloX Inc. All Rights Reserved.
+            </footer>
+        </section>
+
+    </div>
+
+    <!-- ===== FIXED NAVIGATION DOTS ===== -->
+    <nav class="scroll-nav">
+        <a href="#hero" class="active" aria-label="Go to Hero section"></a>
+        <a href="#features" aria-label="Go to Features section"></a>
+        <a href="#models" aria-label="Go to Models section"></a>
+        <a href="#testimonials" aria-label="Go to Testimonials section"></a>
+        <a href="#final-cta" aria-label="Go to Final CTA section"></a>
+    </nav>
+    
+    <!-- ===== FIXED BOTTOM CTA BAR ===== -->
+    <div class="bottom-cta-bar">
+        <a href="#models" class="cta-button">
+            Choose Your Model
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </a>
+    </div>
+
+    <script>
+        // --- PROGRESSIVE ENHANCEMENT SCRIPT ---
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Animate elements on scroll ---
+            const animatedElements = document.querySelectorAll('.section-header, .feature-card, .model-card, .testimonial-card');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, {
+                threshold: 0.1 // Trigger when 10% of the element is visible
+            });
+
+            animatedElements.forEach(el => {
+                observer.observe(el);
+            });
+
+            // --- Active state for scroll navigation dots ---
+            const sections = document.querySelectorAll('.section');
+            const navLinks = document.querySelectorAll('.scroll-nav a');
+
+            const navObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const id = entry.target.getAttribute('id');
+                        navLinks.forEach(link => {
+                            link.classList.remove('active');
+                            if (link.getAttribute('href') === `#${id}`) {
+                                link.classList.add('active');
+                            }
+                        });
+                    }
+                });
+            }, {
+                root: document.querySelector('.page-wrapper'), // Observe within the scroll container
+                threshold: 0.5 // Section is "active" when 50% visible
+            });
+
+            sections.forEach(section => {
+                navObserver.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>
